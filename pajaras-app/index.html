@@ -1,0 +1,40 @@
+<!-- Dentro de la vista #perfil (o en una pestaña dedicada) -->
+<div id="adminPanel" class="admin-block" style="margin-top:14px">
+  <h3>Gestión de talleres (CRUD)</h3>
+  <div class="box-card">
+    <input type="hidden" id="tallerEditId">
+    <label>Título</label>
+    <input id="tallerTitulo" placeholder="Ej: Grabado botánico">
+    <label>Sector</label>
+    <select id="tallerSector">
+      <option value="verano">Verano</option>
+      <option value="workshop">Workshop</option>
+      <option value="anual">Anual</option>
+    </select>
+    <label>Categorías (separadas por coma)</label>
+    <input id="tallerCats" placeholder="Verano, Infancias">
+    <label>Docente</label>
+    <input id="tallerProfe" placeholder="Nombre de la profe">
+    <label>Cupo</label>
+    <input id="tallerCupo" type="number" min="0" value="8">
+    <label>Arancel</label>
+    <input id="tallerPrecio" placeholder="$30.000">
+    <label>URL de imagen</label>
+    <input id="tallerImg" placeholder="https://...">
+    <button type="button" class="btn-yellow" onclick="guardarTallerForm()">Guardar taller</button>
+    <button type="button" class="btn-white" onclick="limpiarTallerForm()">Cancelar / nuevo</button>
+  </div>
+  <div id="adminTalleresList"></div>
+
+  <h3>Reservas (coordinación)</h3>
+  <div style="margin-bottom:8px">
+    <select id="filtroReservaEstado" onchange="cargarReservasCoord()">
+      <option value="todas">Todas</option>
+      <option value="pendiente">Pendientes</option>
+      <option value="confirmada">Confirmadas</option>
+      <option value="lista_espera">Lista de espera</option>
+      <option value="cancelada">Canceladas</option>
+    </select>
+  </div>
+  <div id="coordReservasList"></div>
+</div>
