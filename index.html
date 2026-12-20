@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pájaras.espacio (re)creativo</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#FFD800">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pájaras">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --primary:#FFD800;
+  --bg:#FFF7D6;
+  --font:'Baloo 2',cursive;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:var(--font);-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);max-width:430px;margin:auto;min-height:100vh;padding-bottom:105px;color:#222}
+button,input,select,textarea{font-family:var(--font)}
+.admin-banner{display:none;background:#222;color:var(--primary);padding:9px 14px;font-size:13px;font-weight:700;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:40}
+body.is-admin .admin-banner{display:flex}
+.admin-banner button{background:var(--primary);color:#222;border:none;padding:4px 10px;border-radius:12px;font-weight:800;cursor:pointer;font-size:12px}
+.install-banner{display:none;background:#fff;margin:12px 16px 0;padding:10px 14px;border-radius:18px;border:2px solid var(--primary);justify-content:space-between;align-items:center;gap:8px;box-shadow:0 3px 10px rgba(0,0,0,.06)}
+.install-banner.show{display:flex}
+.install-banner span{font-size:13px;font-weight:700}
+.install-banner button{background:var(--primary);border:none;padding:6px 12px;border-radius:14px;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap}
+.top{background:var(--primary);padding:18px;border-radius:0 0 28px 28px;text-align:center;position:relative}
+.logo{font-weight:800;font-size:38px;line-height:1}
+.logo-sub{font-size:15px;font-weight:600;display:block}
+.logo-img{max-height:76px;max-width:240px;object-fit:contain;margin:0 auto 4px;display:block;border-radius:12px}
+.search-wrap{margin:14px 16px 10px}
+.search-input{width:100%;background:#fff;border:2px solid transparent;border-radius:20px;padding:11px 16px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.search-input:focus{outline:none;border-color:var(--primary)}
+.chips{display:flex;gap:8px;padding:0 16px;overflow:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{background:#fff;border:2px solid var(--primary);padding:6px 14px;border-radius:20px;font-weight:700;white-space:nowrap;cursor:pointer}
+.chip.active{background:var(--primary)}
+.sector-header{padding:18px 16px 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sector-header h2{font-size:20px;font-weight:800;line-height:1.15}
+.sector-header h2 small{display:block;font-size:13px;font-weight:600;color:#555}
+.sector-tag{font-size:12px;font-weight:800;background:var(--primary);padding:3px 10px;border-radius:14px;white-space:nowrap}
+.sector-tag.workshop{background:#FFE2B8;color:#7A4900}
+.sector-tag.anual{background:#222;color:var(--primary)}
+h3{font-size:18px;font-weight:800;margin:14px 0 8px}
+.card{background:#fff;margin:0 16px 14px;border-radius:22px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.08);cursor:pointer;position:relative}
+.card img{width:100%;height:150px;object-fit:cover;display:block}
+.card-body{padding:12px 14px}
+.card-body b{font-size:18px}
+.fav-btn{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.92);border:none;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.cupo-pill{position:absolute;top:10px;left:10px;background:#222;color:var(--primary);padding:4px 11px;border-radius:20px;font-size:12px;font-weight:800}
+.cupo-pill.full{background:#b82020;color:#fff}
+.badge{display:inline-block;background:rgba(255,216,0,.35);padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;margin-top:6px}
+.price{float:right;font-weight:800}
+.btn-yellow{background:var(--primary);border:none;width:100%;margin-top:10px;padding:14px;border-radius:20px;font-size:17px;font-weight:800;cursor:pointer}
+.btn-yellow:disabled{opacity:.55;cursor:not-allowed}
+.btn-white{background:#fff;border:2px solid var(--primary);width:100%;margin-top:8px;padding:12px;border-radius:20px;font-weight:800;cursor:pointer}
+.view{display:none;padding:16px}
+.view.active{display:block}
+.back{cursor:pointer;font-weight:700;display:inline-block;margin-bottom:8px}
+.detail-img{width:100%;height:210px;object-fit:cover;border-radius:20px;margin:10px 0;display:block}
+.small-btn{background:#fff;border:2px solid var(--primary);padding:6px 11px;border-radius:20px;font-weight:700;cursor:pointer;margin-right:5px;margin-bottom:5px;display:inline-block;font-size:13px}
+.small-btn.approve{background:var(--primary)}
+.qr-box{width:168px;height:168px;background:#fff;border:3px solid var(--primary);margin:14px auto;padding:10px;border-radius:20px;display:flex;align-items:center;justify-content:center}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#fff;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #eee;font-weight:700;z-index:20}
+.nav span{cursor:pointer;padding:4px 10px;border-radius:12px}
+.nav span.active{background:rgba(255,216,0,.45)}
+.profe-card{background:#fff;margin:0 16px 12px;padding:14px;border-radius:20px;display:flex;gap:12px;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.profe-card img{width:60px;height:60px;border-radius:50%;object-fit:cover}
+input,select,textarea{width:100%;padding:10px 12px;border:2px solid var(--primary);border-radius:14px;margin:5px 0;font-weight:600;background:#fff}
+.empty{text-align:center;background:#fff;margin:0 16px 14px;padding:18px;border-radius:20px;color:#666;font-weight:600}
+.box-card{background:#fff;padding:14px;border-radius:18px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat-box{background:#fff;padding:10px;border-radius:16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.stat-box b{font-size:20px;display:block}
+.stat-box span{font-size:12px;color:#666;font-weight:700}
+.admin-block{display:none}
+body.is-admin .admin-block{display:block}
+body.is-admin .login-box{display:none}
+.color-row{display:flex;gap:10px;align-items:center;margin:6px 0}
+.color-row input[type="color"]{width:48px;height:38px;padding:2px;cursor:pointer}
+.cloud-pill{font-size:11px;opacity:.85;margin-top:4px;display:block;font-weight:700}
+.toast{position:fixed;top:48px;left:50%;transform:translateX(-50%);background:#222;color:var(--primary);padding:10px 18px;border-radius:18px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;text-align:center;max-width:90%}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div id="adminBanner" class="admin-banner">
+  <span>Modo Edición activo</span>
+  <button type="button" id="logoutTopBtn">Cerrar sesión</button>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<div id="home" class="view active" style="padding:0">
+  <div class="top">
+    <div id="logoContainer"></div>
+    <span id="subLogoText" class="logo-sub"></span>
+    <p id="fraseHeader" style="font-weight:600;margin-top:6px"></p>
+    <p id="direccionHeader" style="font-size:13px"></p>
+    <span id="cloudStatus" class="cloud-pill">Conectando...</span>
+
+    <div class="admin-block" style="margin-top:10px;background:rgba(255,255,255,.88);padding:8px;border-radius:14px">
+      <button type="button" class="small-btn" id="goConfigBtn">Configurar espacio</button>
+    </div>
+  </div>
+
+  <div id="installBanner" class="install-banner">
+    <span>Descargá Pájaras en tu celular</span>
+    <button type="button" id="installBtn">Instalar app</button>
+  </div>
+
+  <div class="search-wrap">
+    <input id="searchInput" class="search-input" type="search" placeholder="Buscar taller, workshop o profe...">
+  </div>
+
+  <div class="chips" id="chips">
+    <button type="button" class="chip active" data-cat="Todos">Todos</button>
+    <button type="button" class="chip" data-cat="Verano">Verano</button>
+    <button type="button" class="chip" data-cat="Workshop">Workshops</button>
+    <button type="button" class="chip" data-cat="Anual">Anuales</button>
+    <button type="button" class="chip" data-cat="Infancias">Infancias</button>
+    <button type="button" class="chip" data-cat="Adultos">Adultos</button>
+  </div>
+
+  <div id="veranoBlock">
+    <div class="sector-header">
+      <h2><span id="secVeranoTitle"></span><small id="secVeranoSub"></small></h2>
+      <span class="sector-tag">Abierto</span>
+    </div>
+    <div id="veranoList"></div>
+  </div>
+
+  <div id="workshopBlock">
+    <div class="sector-header">
+      <h2><span id="secWorkTitle"></span><small id="secWorkSub"></small></h2>
+      <span class="sector-tag workshop">Intensivos</span>
+    </div>
+    <div id="workshopList"></div>
+  </div>
+
+  <div id="anualBlock">
+    <div class="sector-header">
+      <h2><span id="secAnualTitle"></span><small id="secAnualSub"></small></h2>
+      <span class="sector-tag anual">2027</span>
+    </div>
+    <div id="anualList"></div>
+  </div>
+</div>
+
+<div id="detalle" class="view">
+  <span class="back" id="backHomeBtn">← Volver</span>
+  <div id="detalleContent"></div>
+</div>
+
+<div id="profes" class="view">
+  <h3>Equipo docente</h3>
+  <div id="profesList"></div>
+</div>
+
+<div id="inscripciones" class="view">
+  <h3>Mis inscripciones</h3>
+  <div class="stats-row">
+    <div class="stat-box"><b id="statTotal">0</b><span>Total</span></div>
+    <div class="stat-box"><b id="statConfirmadas">0</b><span>Activas</span></div>
+    <div class="stat-box"><b id="statCupos">0</b><span>Talleres</span></div>
+  </div>
+  <div id="inscripcionesList"></div>
+</div>
+
+<div id="perfil" class="view">
+  <h3>Espacio y coordinación</h3>
+
+  <div class="box-card login-box">
+    <b>Acceso de coordinación</b>
+    <p style="font-size:13px;color:#555;margin:4px 0 8px">Iniciá sesión con tu cuenta de Supabase para editar el espacio, gestionar talleres y revisar reservas.</p>
+    <input id="loginEmail" type="email" placeholder="Email de coordinación">
+    <input id="loginPassword" type="password" placeholder="Contraseña">
+    <button type="button" class="btn-yellow" id="loginBtn">Ingresar al panel</button>
+  </div>
+
+  <div class="admin-block">
+    <div class="box-card">
+      <b>Configuración del espacio</b>
+      <label>Nombre visible</label>
+      <input id="cfgNombre">
+      <label>Subtítulo</label>
+      <input id="cfgSub">
+      <label>Frase del header</label>
+      <input id="cfgFrase">
+      <label>Dirección</label>
+      <input id="cfgDireccion">
+      <label>URL del logo (opcional)</label>
+      <input id="cfgLogoUrl" placeholder="./icons/icon-192.png o URL pública">
+      <div class="color-row">
+        <label style="margin:0">Color principal</label>
+        <input type="color" id="cfgPrimary">
+        <label style="margin:0">Fondo</label>
+        <input type="color" id="cfgBg">
+      </div>
+      <button type="button" class="btn-yellow" id="saveConfigBtn">Guardar cambios</button>
+    </div>
+
+    <h3>Gestión de talleres (CRUD)</h3>
+    <div class="box-card">
+      <input type="hidden" id="tallerEditId">
+      <label>Título</label>
+      <input id="tallerTitulo" placeholder="Ej: Grabado botánico">
+      <label>Sector</label>
+      <select id="tallerSector">
+        <option value="verano">Verano</option>
+        <option value="workshop">Workshop</option>
+        <option value="anual">Anual</option>
+      </select>
+      <label>Categorías (separadas por coma)</label>
+      <input id="tallerCats" placeholder="Verano, Infancias">
+      <label>Docente</label>
+      <input id="tallerProfe" placeholder="Nombre de la profe">
+      <label>Cupo</label>
+      <input id="tallerCupo" type="number" min="0" value="8">
+      <label>Arancel</label>
+      <input id="tallerPrecio" placeholder="$30.000">
+      <label>URL de imagen</label>
+      <input id="tallerImg" placeholder="https://...">
+      <button type="button" class="btn-yellow" id="saveTallerBtn">Guardar taller</button>
+      <button type="button" class="btn-white" id="clearTallerBtn">Cancelar / nuevo</button>
+    </div>
+    <div id="adminTalleresList"></div>
+
+    <h3>Reservas (coordinación)</h3>
+    <div style="margin-bottom:8px">
+      <select id="filtroReservaEstado">
+        <option value="todas">Todas</option>
+        <option value="pendiente">Pendientes</option>
+        <option value="confirmada">Confirmadas</option>
+        <option value="lista_espera">Lista de espera</option>
+        <option value="cancelada">Canceladas</option>
+      </select>
+    </div>
+    <div id="coordReservasList"></div>
+  </div>
+</div>
+
+<nav class="nav">
+  <span id="nav-home" class="active">Inicio</span>
+  <span id="nav-profes">Profes</span>
+  <span id="nav-inscripciones">Reservas</span>
+  <span id="nav-perfil">Espacio</span>
+</nav>
+
+<script type="module">
+import {
+  fetchCatalogo,
+  crearReservaRemota,
+  loginAdmin,
+  logoutAdmin,
+  getCurrentAdminSession,
+  guardarConfigRemota,
+  upsertTaller,
+  archivarTaller,
+  eliminarTallerDefinitivo,
+  fetchReservasAdmin,
+  actualizarEstadoReserva,
+  suscribirCupos
+} from './supabaseClient.js';
+
+const STORAGE_KEY = 'pajaras_cache_v1';
+const DEFAULT_STATE = {
+  cat: 'Todos',
+  config: {
+    nombre: 'Pájaras',
+    sub: 'espacio (re)creativo',
+    frase: 'Arte, juego y oficio en Ciudad de Mendoza',
+    direccion: 'Centro, Mendoza',
+    primary: '#FFD800',
+    bg: '#FFF7D6',
+    logoImg: './icons/icon-192.png'
+  },
+  sectors: {
+    veranoTitle: 'Talleres de Verano',
+    veranoSub: 'Enero y febrero',
+    workTitle: 'Workshops',
+    workSub: 'Encuentros intensivos',
+    anualTitle: 'Talleres Anuales',
+    anualSub: 'Grupos regulares'
+  },
+  talleres: [],
+  profes: [],
+  favoritos: [],
+  reservas: []
+};
+
+let state = loadLocalCache();
+let deferredPrompt = null;
+let isAdmin = false;
+
+function loadLocalCache() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : structuredClone(DEFAULT_STATE);
+  } catch {
+    return structuredClone(DEFAULT_STATE);
+  }
+}
+
+function saveLocalCache() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    cat: state.cat,
+    config: state.config,
+    sectors: state.sectors,
+    talleres: state.talleres,
+    profes: state.profes,
+    favoritos: state.favoritos,
+    reservas: state.reservas
+  }));
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function applyTheme() {
+  document.documentElement.style.setProperty('--primary', state.config.primary || '#FFD800');
+  document.documentElement.style.setProperty('--bg', state.config.bg || '#FFF7D6');
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', state.config.primary || '#FFD800');
+}
+
+function openView(id) {
+  document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav span').forEach((n) => n.classList.remove('active'));
+  const nav = document.getElementById('nav-' + id);
+  if (nav) nav.classList.add('active');
+  if (id === 'profes') renderProfes();
+  if (id === 'inscripciones') renderReservas();
+  if (id === 'perfil') {
+    fillConfig();
+    if (isAdmin) {
+      renderAdminTalleres();
+      cargarReservasCoord();
+    }
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setAdminMode(active) {
+  isAdmin = Boolean(active);
+  document.body.classList.toggle('is-admin', isAdmin);
+  if (isAdmin) {
+    fillConfig();
+    renderAdminTalleres();
+    cargarReservasCoord();
+  }
+}
+
+function toggleFav(id, ev) {
+  ev.stopPropagation();
+  const idx = state.favoritos.indexOf(id);
+  if (idx >= 0) state.favoritos.splice(idx, 1);
+  else state.favoritos.push(id);
+  saveLocalCache();
+  renderHome();
+}
+
+function cardHTML(t) {
+  const fav = state.favoritos.includes(t.id) ? '💛' : '🤍';
+  const full = t.cupo <= 0;
+  return `
+    <div class="card" data-open-id="${t.id}">
+      <span class="cupo-pill ${full ? 'full' : ''}">${full ? 'Sin cupo' : t.cupo + ' cupos'}</span>
+      <button type="button" class="fav-btn" data-fav-id="${t.id}">${fav}</button>
+      <img src="${t.img || './icons/icon-192.png'}" alt="${t.titulo}">
+      <div class="card-body">
+        <span class="price">${t.precio}</span>
+        <b>${t.titulo}</b>
+        <div><span class="badge">${t.profe} · ${(t.cat || []).join(' / ')}</span></div>
+      </div>
+    </div>
+  `;
+}
+
+function renderHome() {
+  applyTheme();
+  const logoEl = document.getElementById('logoContainer');
+  logoEl.innerHTML = state.config.logoImg
+    ? `<img src="${state.config.logoImg}" alt="${state.config.nombre}" class="logo-img">`
+    : `<div class="logo">${state.config.nombre}</div>`;
+
+  document.getElementById('subLogoText').textContent = state.config.sub;
+  document.getElementById('fraseHeader').textContent = state.config.frase;
+  document.getElementById('direccionHeader').textContent = state.config.direccion;
+  document.getElementById('secVeranoTitle').textContent = state.sectors.veranoTitle;
+  document.getElementById('secVeranoSub').textContent = state.sectors.veranoSub;
+  document.getElementById('secWorkTitle').textContent = state.sectors.workTitle;
+  document.getElementById('secWorkSub').textContent = state.sectors.workSub;
+  document.getElementById('secAnualTitle').textContent = state.sectors.anualTitle;
+  document.getElementById('secAnualSub').textContent = state.sectors.anualSub;
+
+  const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+  const filtered = state.talleres.filter((t) => {
+    if (t.activo === false && !isAdmin) return false;
+    const cats = t.cat || [];
+    const matchCat = state.cat === 'Todos' || cats.includes(state.cat);
+    const matchQ = !q || `${t.titulo} ${t.profe} ${cats.join(' ')}`.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+
+  const fill = (id, sector) => {
+    const items = filtered.filter((t) => t.sector === sector);
+    document.getElementById(id).innerHTML = items.length
+      ? items.map(cardHTML).join('')
+      : '<div class="empty">No hay talleres para este filtro.</div>';
+  };
+
+  fill('veranoList', 'verano');
+  fill('workshopList', 'workshop');
+  fill('anualList', 'anual');
+}
+
+function openDetalle(id) {
+  const t = state.talleres.find((item) => item.id === id);
+  if (!t) return;
+  document.getElementById('detalleContent').innerHTML = `
+    <img src="${t.img || './icons/icon-192.png'}" alt="${t.titulo}" class="detail-img">
+    <h2>${t.titulo}</h2>
+    <p style="margin:6px 0">Docente: <b>${t.profe}</b> · Arancel: <b>${t.precio}</b></p>
+    <p style="color:#555">Cupos disponibles: <b id="detalleCupo">${t.cupo}</b></p>
+    <input id="alumnoNombre" placeholder="Nombre del alumno/a o tutor">
+    <input id="alumnoContacto" placeholder="Teléfono o email de contacto">
+    <button type="button" class="btn-yellow" id="reservarBtn">
+      ${t.cupo > 0 ? 'Confirmar preinscripción' : 'Anotarse en lista de espera'}
+    </button>
+    <div id="qrBox" class="qr-box" style="display:none"></div>
+  `;
+  document.getElementById('reservarBtn').addEventListener('click', () => reservar(t.id));
+  openView('detalle');
+}
+
+async function reservar(id) {
+  const t = state.talleres.find((item) => item.id === id);
+  const nombre = (document.getElementById('alumnoNombre').value || '').trim();
+  const contacto = (document.getElementById('alumnoContacto').value || '').trim();
+  if (!nombre) return showToast('Completá el nombre para reservar');
+
+  const btn = document.getElementById('reservarBtn');
+  btn.disabled = true;
+  try {
+    const res = await crearReservaRemota({ tallerId: id, alumnoNombre: nombre, contacto });
+    t.cupo = res.cupo_restante;
+    document.getElementById('detalleCupo').textContent = res.cupo_restante;
+    state.reservas.unshift({
+      code: res.code,
+      tallerId: id,
+      titulo: t.titulo,
+      alumno: nombre,
+      estado: res.estado
+    });
+    saveLocalCache();
+    renderHome();
+
+    const qrBox = document.getElementById('qrBox');
+    qrBox.style.display = 'flex';
+    qrBox.innerHTML = '';
+    if (window.QRCode) {
+      QRCode.toCanvas(document.createElement('canvas'), res.code, { width: 136 }, (err, canvas) => {
+        if (!err) qrBox.appendChild(canvas);
+      });
+    }
+    showToast(res.estado === 'lista_espera' ? 'Quedaste en lista de espera' : 'Reserva registrada');
+  } catch (err) {
+    showToast(err.message || 'No se pudo completar la reserva');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function renderProfes() {
+  document.getElementById('profesList').innerHTML = state.profes.length
+    ? state.profes.map((p) => `
+      <div class="profe-card">
+        <img src="${p.img || './icons/icon-192.png'}" alt="${p.nombre}">
+        <div><b>${p.nombre}</b><div style="font-size:13px;color:#555">${p.rol}</div></div>
+      </div>
+    `).join('')
+    : '<div class="empty">Todavía no hay docentes cargados.</div>';
+}
+
+function renderReservas() {
+  document.getElementById('statTotal').textContent = state.reservas.length;
+  document.getElementById('statConfirmadas').textContent = state.reservas.filter((r) => r.estado !== 'cancelada').length;
+  document.getElementById('statCupos').textContent = state.talleres.length;
+  document.getElementById('inscripcionesList').innerHTML = state.reservas.length
+    ? state.reservas.map((r) => `
+      <div class="box-card">
+        <b>${r.titulo}</b>
+        <div style="font-size:13px;color:#555">Alumno/a: ${r.alumno} · Estado: ${r.estado || 'pendiente'}</div>
+        <span class="badge">${r.code}</span>
+      </div>
+    `).join('')
+    : '<div class="empty">Todavía no hay reservas registradas en este dispositivo.</div>';
+}
+
+function fillConfig() {
+  document.getElementById('cfgNombre').value = state.config.nombre || '';
+  document.getElementById('cfgSub').value = state.config.sub || '';
+  document.getElementById('cfgFrase').value = state.config.frase || '';
+  document.getElementById('cfgDireccion').value = state.config.direccion || '';
+  document.getElementById('cfgLogoUrl').value = state.config.logoImg || '';
+  document.getElementById('cfgPrimary').value = state.config.primary || '#FFD800';
+  document.getElementById('cfgBg').value = state.config.bg || '#FFF7D6';
+}
+
+async function guardarConfig() {
+  const nextCfg = {
+    nombre: document.getElementById('cfgNombre').value.trim() || 'Pájaras',
+    sub: document.getElementById('cfgSub').value.trim(),
+    frase: document.getElementById('cfgFrase').value.trim(),
+    direccion: document.getElementById('cfgDireccion').value.trim(),
+    logoImg: document.getElementById('cfgLogoUrl').value.trim(),
+    primary: document.getElementById('cfgPrimary').value,
+    bg: document.getElementById('cfgBg').value
+  };
+  try {
+    await guardarConfigRemota(nextCfg);
+    state.config = nextCfg;
+    saveLocalCache();
+    renderHome();
+    showToast('Configuración guardada');
+  } catch (err) {
+    showToast(err.message || 'No se pudo guardar');
+  }
+}
+
+function limpiarTallerForm() {
+  document.getElementById('tallerEditId').value = '';
+  document.getElementById('tallerTitulo').value = '';
+  document.getElementById('tallerSector').value = 'verano';
+  document.getElementById('tallerCats').value = 'Verano';
+  document.getElementById('tallerProfe').value = '';
+  document.getElementById('tallerCupo').value = '8';
+  document.getElementById('tallerPrecio').value = '';
+  document.getElementById('tallerImg').value = '';
+}
+
+function editarTaller(id) {
+  const t = state.talleres.find((item) => item.id === id);
+  if (!t) return;
+  document.getElementById('tallerEditId').value = t.id;
+  document.getElementById('tallerTitulo').value = t.titulo;
+  document.getElementById('tallerSector').value = t.sector;
+  document.getElementById('tallerCats').value = (t.cat || []).join(', ');
+  document.getElementById('tallerProfe').value = t.profe;
+  document.getElementById('tallerCupo').value = t.cupo;
+  document.getElementById('tallerPrecio').value = t.precio;
+  document.getElementById('tallerImg').value = t.img;
+  window.scrollTo({ top: document.getElementById('perfil').offsetTop, behavior: 'smooth' });
+}
+
+async function guardarTallerForm() {
+  const existingId = document.getElementById('tallerEditId').value.trim();
+  const titulo = document.getElementById('tallerTitulo').value.trim();
+  if (!titulo) return showToast('Ingresá el título del taller');
+
+  const sector = document.getElementById('tallerSector').value;
+  const id = existingId || `${sector[0]}-${Date.now().toString(36)}`;
+  const cats = document.getElementById('tallerCats').value.split(',').map((c) => c.trim()).filter(Boolean);
+
+  try {
+    await upsertTaller({
+      id,
+      sector,
+      cat: cats.length ? cats : ['Verano'],
+      titulo,
+      profe: document.getElementById('tallerProfe').value || 'A confirmar',
+      cupo: document.getElementById('tallerCupo').value,
+      precio: document.getElementById('tallerPrecio').value || 'Consultar',
+      img: document.getElementById('tallerImg').value || './icons/icon-192.png',
+      activo: true
+    });
+    limpiarTallerForm();
+    await refrescarDesdeSupabase();
+    showToast('Taller guardado');
+  } catch (err) {
+    showToast(err.message || 'No se pudo guardar');
+  }
+}
+
+function renderAdminTalleres() {
+  const el = document.getElementById('adminTalleresList');
+  if (!el) return;
+  el.innerHTML = state.talleres.map((t) => `
+    <div class="box-card">
+      <b>${t.titulo}</b> <span class="badge">${t.sector} · ${t.cupo} cupos${t.activo === false ? ' · archivado' : ''}</span>
+      <div style="margin-top:8px">
+        <button type="button" class="small-btn" data-edit-taller="${t.id}">Editar</button>
+        <button type="button" class="small-btn" data-arch-taller="${t.id}">Archivar</button>
+        <button type="button" class="small-btn" data-del-taller="${t.id}">Eliminar</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function cargarReservasCoord() {
+  const el = document.getElementById('coordReservasList');
+  if (!el || !isAdmin) return;
+  const estado = document.getElementById('filtroReservaEstado')?.value || 'todas';
+  try {
+    const rows = await fetchReservasAdmin(estado);
+    el.innerHTML = rows.length ? rows.map((r) => `
+      <div class="box-card">
+        <b>${r.talleres?.titulo || r.taller_id}</b> · <span class="badge">${r.estado}</span>
+        <div style="font-size:13px;margin-top:4px">${r.alumno_nombre} — ${r.contacto || 'sin contacto'}</div>
+        <div style="font-size:12px;color:#666">${r.code}</div>
+        <div style="margin-top:8px">
+          <button type="button" class="small-btn approve" data-res-id="${r.id}" data-res-estado="confirmada">Confirmar</button>
+          <button type="button" class="small-btn" data-res-id="${r.id}" data-res-estado="lista_espera">Espera</button>
+          <button type="button" class="small-btn" data-res-id="${r.id}" data-res-estado="cancelada">Cancelar</button>
+        </div>
+      </div>
+    `).join('') : '<div class="empty">No hay reservas en este filtro.</div>';
+  } catch {
+    el.innerHTML = '<div class="empty">No se pudieron cargar las reservas.</div>';
+  }
+}
+
+async function refrescarDesdeSupabase() {
+  try {
+    const data = await fetchCatalogo();
+    state.config = { ...DEFAULT_STATE.config, ...data.config };
+    state.profes = data.profes;
+    state.talleres = data.talleres;
+    saveLocalCache();
+    document.getElementById('cloudStatus').textContent = 'Sincronizado con Supabase';
+    renderHome();
+    if (isAdmin) renderAdminTalleres();
+  } catch {
+    document.getElementById('cloudStatus').textContent = 'Modo sin conexión (caché local)';
+    renderHome();
+  }
+}
+
+// Delegación de eventos
+document.getElementById('home').addEventListener('click', (ev) => {
+  const favBtn = ev.target.closest('[data-fav-id]');
+  if (favBtn) return toggleFav(favBtn.dataset.favId, ev);
+  const card = ev.target.closest('[data-open-id]');
+  if (card) openDetalle(card.dataset.openId);
+});
+
+document.getElementById('adminTalleresList').addEventListener('click', async (ev) => {
+  const editId = ev.target.dataset.editTaller;
+  const archId = ev.target.dataset.archTaller;
+  const delId = ev.target.dataset.delTaller;
+  if (editId) return editarTaller(editId);
+  if (archId) {
+    try {
+      await archivarTaller(archId, false);
+      await refrescarDesdeSupabase();
+      showToast('Taller archivado');
+    } catch (err) {
+      showToast(err.message || 'Error al archivar');
+    }
+  }
+  if (delId) {
+    try {
+      await eliminarTallerDefinitivo(delId);
+      await refrescarDesdeSupabase();
+      showToast('Taller eliminado');
+    } catch {
+      showToast('Tiene reservas asociadas; conviene archivarlo');
+    }
+  }
+});
+
+document.getElementById('coordReservasList').addEventListener('click', async (ev) => {
+  const btn = ev.target.closest('[data-res-id]');
+  if (!btn) return;
+  try {
+    await actualizarEstadoReserva(btn.dataset.resId, btn.dataset.resEstado);
+    await Promise.all([refrescarDesdeSupabase(), cargarReservasCoord()]);
+    showToast(`Reserva marcada como ${btn.dataset.resEstado}`);
+  } catch (err) {
+    showToast(err.message || 'No se pudo actualizar');
+  }
+});
+
+document.getElementById('chips').addEventListener('click', (ev) => {
+  const chip = ev.target.closest('.chip');
+  if (!chip) return;
+  document.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+  chip.classList.add('active');
+  state.cat = chip.dataset.cat;
+  renderHome();
+});
+
+document.getElementById('searchInput').addEventListener('input', renderHome);
+document.getElementById('backHomeBtn').addEventListener('click', () => openView('home'));
+document.getElementById('goConfigBtn').addEventListener('click', () => openView('perfil'));
+document.getElementById('saveConfigBtn').addEventListener('click', guardarConfig);
+document.getElementById('saveTallerBtn').addEventListener('click', guardarTallerForm);
+document.getElementById('clearTallerBtn').addEventListener('click', limpiarTallerForm);
+document.getElementById('filtroReservaEstado').addEventListener('change', cargarReservasCoord);
+
+document.getElementById('nav-home').addEventListener('click', () => openView('home'));
+document.getElementById('nav-profes').addEventListener('click', () => openView('profes'));
+document.getElementById('nav-inscripciones').addEventListener('click', () => openView('inscripciones'));
+document.getElementById('nav-perfil').addEventListener('click', () => openView('perfil'));
+
+document.getElementById('loginBtn').addEventListener('click', async () => {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  if (!email || !password) return showToast('Completá email y contraseña');
+  try {
+    const ok = await loginAdmin(email, password);
+    if (!ok) {
+      await logoutAdmin();
+      return showToast('Tu usuario no tiene rol de coordinación');
+    }
+    setAdminMode(true);
+    await refrescarDesdeSupabase();
+    showToast('Sesión de coordinación activa');
+  } catch (err) {
+    showToast(err.message || 'Credenciales inválidas');
+  }
+});
+
+document.getElementById('logoutTopBtn').addEventListener('click', async () => {
+  await logoutAdmin();
+  setAdminMode(false);
+  await refrescarDesdeSupabase();
+  showToast('Sesión cerrada');
+});
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBanner').classList.add('show');
+});
+
+document.getElementById('installBtn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('installBanner').classList.remove('show');
+});
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+renderHome();
+(async () => {
+  const session = await getCurrentAdminSession();
+  setAdminMode(session.isAdmin);
+  await refrescarDesdeSupabase();
+  suscribirCupos(() => refrescarDesdeSupabase());
+})();
+</script>
+</body>
+</html>
